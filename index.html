@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Guess Number - Multiplayer Game</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            color: #fff;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 900px;
+            background: rgba(0, 0, 0, 0.7);
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+        
+        header {
+            background: rgba(0, 0, 0, 0.8);
+            padding: 20px;
+            text-align: center;
+            border-bottom: 2px solid #ff9900;
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            color: #ff9900;
+            text-shadow: 0 2px 5px rgba(0, 0, 0, 0.5);
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            color: #ddd;
+        }
+        
+        .main-content {
+            display: flex;
+            min-height: 500px;
+        }
+        
+        .game-info {
+            flex: 1;
+            padding: 25px;
+            background: rgba(0, 0, 0, 0.6);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        
+        .game-ui {
+            flex: 2;
+            padding: 25px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .screen {
+            width: 100%;
+            display: none;
+        }
+        
+        .active {
+            display: block;
+        }
+        
+        .btn {
+            padding: 12px 25px;
+            background: #ff9900;
+            color: #000;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            margin: 10px;
+            transition: all 0.3s;
+            width: 200px;
+            text-align: center;
+        }
+        
+        .btn:hover {
+            background: #ffaa33;
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(255, 153, 0, 0.4);
+        }
+        
+        .btn:active {
+            transform: translateY(0);
+        }
+        
+        .form-group {
+            margin: 15px 0;
+            width: 100%;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #ff9900;
+        }
+        
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #444;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            font-size: 1rem;
+        }
+        
+        input:focus {
+            border-color: #ff9900;
+            outline: none;
+        }
+        
+        .room-details {
+            background: rgba(255, 153, 0, 0.2);
+            padding: 15px;
+            border-radius: 10px;
+            margin: 20px 0;
+            text-align: center;
+        }
+        
+        .room-id {
+            font-size: 1.8rem;
+            font-weight: bold;
+            letter-spacing: 3px;
+            color: #ff9900;
+            margin: 10px 0;
+        }
+        
+        .player-list {
+            list-style: none;
+            margin: 20px 0;
+        }
+        
+        .player-list li {
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            margin: 8px 0;
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+        }
+        
+        .player-name {
+            font-weight: bold;
+        }
+        
+        .player-score {
+            color: #ff9900;
+            font-weight: bold;
+        }
+        
+        .eliminated {
+            opacity: 0.6;
+            text-decoration: line-through;
+        }
+        
+        .game-area {
+            text-align: center;
+            width: 100%;
+        }
+        
+        .number-display {
+            font-size: 4rem;
+            font-weight: bold;
+            color: #ff9900;
+            margin: 20px 0;
+            text-shadow: 0 0 15px rgba(255, 153, 0, 0.7);
+        }
+        
+        .timer {
+            font-size: 2.5rem;
+            margin: 20px 0;
+            color: #ff9900;
+        }
+        
+        .number-input {
+            width: 150px;
+            font-size: 2rem;
+            text-align: center;
+            padding: 10px;
+            margin: 20px 0;
+        }
+        
+        .results {
+            background: rgba(0, 0, 0, 0.6);
+            padding: 15px;
+            border-radius: 10px;
+            margin: 20px 0;
+            text-align: left;
+        }
+        
+        .result-item {
+            padding: 10px;
+            border-bottom: 1px solid #444;
+            display: flex;
+            justify-content: space-between;
+        }
+        
+        .highlight {
+            color: #ff9900;
+            font-weight: bold;
+        }
+        
+        .rules {
+            margin-top: 20px;
+        }
+        
+        .rules h3 {
+            color: #ff9900;
+            margin-bottom: 10px;
+        }
+        
+        .rules ul {
+            list-style: none;
+            padding-left: 20px;
+        }
+        
+        .rules li {
+            margin-bottom: 8px;
+            position: relative;
+        }
+        
+        .rules li:before {
+            content: "•";
+            color: #ff9900;
+            font-weight: bold;
+            display: inline-block;
+            width: 1em;
+            margin-left: -1em;
+        }
+        
+        .final-round {
+            color: #ff0000;
+            animation: pulse 1.5s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { opacity: 0.6; }
+            50% { opacity: 1; }
+            100% { opacity: 0.6; }
+        }
+        
+        footer {
+            text-align: center;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.8);
+            border-top: 1px solid #444;
+            font-size: 0.9rem;
+            color: #aaa;
+        }
+        
+        @media (max-width: 768px) {
+            .main-content {
+                flex-direction: column;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Guess Number</h1>
+            <div class="subtitle">Inspired by Alice in Borderland - Multiplayer Strategy Game</div>
+        </header>
+        
+        <div class="main-content">
+            <div class="game-info">
+                <h2>Game Rules</h2>
+                <div class="rules">
+                    <ul>
+                        <li>Create or join a room with friends</li>
+                        <li>Each round shows a random number (0-100)</li>
+                        <li>Choose your number before time runs out</li>
+                        <li>Target = Average of all numbers × 0.8</li>
+                        <li>Closest to target gains +1 point</li>
+                        <li>Others lose -1 point</li>
+                        <li>Eliminated at -10 points</li>
+                        <li>Final round has special rules</li>
+                        <li>Last player standing wins!</li>
+                    </ul>
+                </div>
+                
+                <div class="room-details">
+                    <h3>Room Status</h3>
+                    <div id="roomStatus">Not Connected</div>
+                    <div class="room-id" id="displayRoomId">-----</div>
+                    <div>Players: <span id="playerCount">0</span>/8</div>
+                </div>
+                
+                <ul class="player-list" id="playerList">
+                    <!-- Players will be added here dynamically -->
+                </ul>
+            </div>
+            
+            <div class="game-ui">
+                <!-- Main Menu Screen -->
+                <div class="screen active" id="mainMenu">
+                    <h2>Welcome to Guess Number</h2>
+                    <p>Test your strategy and prediction skills</p>
+                    <button class="btn" id="createRoomBtn">Create Room <i class="fas fa-plus"></i></button>
+                    <button class="btn" id="joinRoomBtn">Join Room <i class="fas fa-sign-in-alt"></i></button>
+                </div>
+                
+                <!-- Create Room Screen -->
+                <div class="screen" id="createRoomScreen">
+                    <h2>Create a New Room</h2>
+                    <div class="form-group">
+                        <label for="playerName">Your Name</label>
+                        <input type="text" id="playerName" placeholder="Enter your name">
+                    </div>
+                    <div class="form-group">
+                        <label for="roomPassword">Room Password</label>
+                        <input type="password" id="roomPassword" placeholder="Set a password">
+                    </div>
+                    <button class="btn" id="createBtn">Create Room</button>
+                    <button class="btn back-btn">Back</button>
+                </div>
+                
+                <!-- Join Room Screen -->
+                <div class="screen" id="joinRoomScreen">
+                    <h2>Join an Existing Room</h2>
+                    <div class="form-group">
+                        <label for="joinPlayerName">Your Name</label>
+                        <input type="text" id="joinPlayerName" placeholder="Enter your name">
+                    </div>
+                    <div class="form-group">
+                        <label for="roomId">Room ID</label>
+                        <input type="text" id="roomId" placeholder="Enter Room ID">
+                    </div>
+                    <div class="form-group">
+                        <label for="joinPassword">Room Password</label>
+                        <input type="password" id="joinPassword" placeholder="Enter password">
+                    </div>
+                    <button class="btn" id="joinBtn">Join Room</button>
+                    <button class="btn back-btn">Back</button>
+                </div>
+                
+                <!-- Lobby Screen -->
+                <div class="screen" id="lobbyScreen">
+                    <h2>Room Lobby</h2>
+                    <div class="room-details">
+                        <div>Room ID: <span class="room-id" id="lobbyRoomId">-----</span></div>
+                        <div>Waiting for players...</div>
+                    </div>
+                    <button class="btn" id="startGameBtn">Start Game</button>
+                    <button class="btn" id="leaveLobbyBtn">Leave Room</button>
+                </div>
+                
+                <!-- Game Screen -->
+                <div class="screen" id="gameScreen">
+                    <h2>Round <span id="roundNumber">1</span></h2>
+                    <div class="game-area">
+                        <div>Target Number:</div>
+                        <div class="number-display" id="targetNumber">67</div>
+                        <div class="timer" id="timer">15</div>
+                        <input type="number" min="0" max="100" class="number-input" id="playerGuess" placeholder="0-100">
+                        <button class="btn" id="submitGuessBtn">Submit Guess</button>
+                    </div>
+                </div>
+                
+                <!-- Results Screen -->
+                <div class="screen" id="resultsScreen">
+                    <h2>Round Results</h2>
+                    <div class="results">
+                        <div class="result-item">
+                            <span>Target Number:</span>
+                            <span class="highlight" id="resultTarget">54.32</span>
+                        </div>
+                        <div class="result-item">
+                            <span>Average Guess:</span>
+                            <span id="resultAverage">67.90</span>
+                        </div>
+                        <div id="resultDetails">
+                            <!-- Results will be added here dynamically -->
+                        </div>
+                    </div>
+                    <button class="btn" id="nextRoundBtn">Next Round</button>
+                </div>
+
+                <!-- Winner Screen -->
+                <div class="screen" id="winnerScreen">
+                    <h2>Game Over!</h2>
+                    <div class="number-display" id="winnerName">Player 1</div>
+                    <p>is the ultimate winner!</p>
+                    <button class="btn" id="playAgainBtn">Play Again</button>
+                    <button class="btn" id="mainMenuBtn">Main Menu</button>
+                </div>
+            </div>
+        </div>
+        
+        <footer>
+            <p>Guess Number Game | Inspired by Alice in Borderland | Multiplayer Strategy Game</p>
+        </footer>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // UI Elements
+            const screens = document.querySelectorAll('.screen');
+            const mainMenu = document.getElementById('mainMenu');
+            const createRoomScreen = document.getElementById('createRoomScreen');
+            const joinRoomScreen = document.getElementById('joinRoomScreen');
+            const lobbyScreen = document.getElementById('lobbyScreen');
+            const gameScreen = document.getElementById('gameScreen');
+            const resultsScreen = document.getElementById('resultsScreen');
+            const winnerScreen = document.getElementById('winnerScreen');
+            
+            // Buttons
+            const createRoomBtn = document.getElementById('createRoomBtn');
+            const joinRoomBtn = document.getElementById('joinRoomBtn');
+            const createBtn = document.getElementById('createBtn');
+            const joinBtn = document.getElementById('joinBtn');
+            const backBtns = document.querySelectorAll('.back-btn');
+            const startGameBtn = document.getElementById('startGameBtn');
+            const leaveLobbyBtn = document.getElementById('leaveLobbyBtn');
+            const submitGuessBtn = document.getElementById('submitGuessBtn');
+            const nextRoundBtn = document.getElementById('nextRoundBtn');
+            const playAgainBtn = document.getElementById('playAgainBtn');
+            const mainMenuBtn = document.getElementById('mainMenuBtn');
+            
+            // Game state (simulated since we don't have a real server)
+            let gameState = {
+                roomId: null,
+                players: [],
+                currentRound: 1,
+                isHost: false,
+                playerName: '',
+                playerId: Math.floor(Math.random() * 10000).toString(),
+                timerInterval: null
+            };
+            
+            // Event Listeners
+            createRoomBtn.addEventListener('click', () => showScreen(createRoomScreen));
+            joinRoomBtn.addEventListener('click', () => showScreen(joinRoomScreen));
+            
+            backBtns.forEach(btn => {
+                btn.addEventListener('click', () => showScreen(mainMenu));
+            });
+            
+            createBtn.addEventListener('click', createRoom);
+            joinBtn.addEventListener('click', joinRoom);
+            startGameBtn.addEventListener('click', startGame);
+            leaveLobbyBtn.addEventListener('click', leaveLobby);
+            submitGuessBtn.addEventListener('click', submitGuess);
+            nextRoundBtn.addEventListener('click', nextRound);
+            playAgainBtn.addEventListener('click', playAgain);
+            mainMenuBtn.addEventListener('click', () => showScreen(mainMenu));
+            
+            // Function to show a specific screen
+            function showScreen(screen) {
+                screens.forEach(s => s.classList.remove('active'));
+                screen.classList.add('active');
+            }
+            
+            // Function to generate a random room ID
+            function generateRoomId() {
+                return Math.random().toString(36).substring(2, 7).toUpperCase();
+            }
+            
+            // Function to create a room
+            function createRoom() {
+                const playerName = document.getElementById('playerName').value;
+                const password = document.getElementById('roomPassword').value;
+                
+                if (!playerName) {
+                    alert('Please enter your name');
+                    return;
+                }
+                
+                if (!password) {
+                    alert('Please set a password for the room');
+                    return;
+                }
+                
+                gameState.roomId = generateRoomId();
+                gameState.isHost = true;
+                gameState.playerName = playerName;
+                
+                // Add self to players list
+                gameState.players = [{
+                    id: gameState.playerId,
+                    name: playerName,
+                    score: 0,
+                    guess: null,
+                    isHost: true,
+                    eliminated: false
+                }];
+                
+                // Update UI
+                document.getElementById('lobbyRoomId').textContent = gameState.roomId;
+                document.getElementById('displayRoomId').textContent = gameState.roomId;
+                document.getElementById('roomStatus').textContent = 'Connected';
+                updatePlayerList();
+                
+                showScreen(lobbyScreen);
+            }
+            
+            // Function to join a room
+            function joinRoom() {
+                const playerName = document.getElementById('joinPlayerName').value;
+                const roomId = document.getElementById('roomId').value;
+                const password = document.getElementById('joinPassword').value;
+                
+                if (!playerName) {
+                    alert('Please enter your name');
+                    return;
+                }
+                
+                if (!roomId) {
+                    alert('Please enter a room ID');
+                    return;
+                }
+                
+                if (!password) {
+                    alert('Please enter the room password');
+                    return;
+                }
+                
+                gameState.roomId = roomId;
+                gameState.playerName = playerName;
+                
+                // Simulate joining a room with some existing players
+                gameState.players = [
+                    { id: '1234', name: 'Player1', score: 0, guess: null, isHost: true, eliminated: false },
+                    { id: '5678', name: 'Player2', score: -3, guess: null, eliminated: false },
+                    { id: gameState.playerId, name: playerName, score: 0, guess: null, eliminated: false }
+                ];
+                
+                // Update UI
+                document.getElementById('lobbyRoomId').textContent = gameState.roomId;
+                document.getElementById('displayRoomId').textContent = gameState.roomId;
+                document.getElementById('roomStatus').textContent = 'Connected';
+                updatePlayerList();
+                
+                showScreen(lobbyScreen);
+            }
+            
+            // Function to update the player list
+            function updatePlayerList() {
+                const playerList = document.getElementById('playerList');
+                const playerCount = document.getElementById('playerCount');
+                
+                playerList.innerHTML = '';
+                
+                // Count active players
+                const activePlayers = gameState.players.filter(p => !p.eliminated);
+                playerCount.textContent = `${activePlayers.length}/${gameState.players.length}`;
+                
+                gameState.players.forEach(player => {
+                    const li = document.createElement('li');
+                    if (player.eliminated) {
+                        li.classList.add('eliminated');
+                    }
+                    li.innerHTML = `
+                        <span class="player-name">${player.name} ${player.isHost ? '(Host)' : ''}</span>
+                        <span class="player-score">${player.score}</span>
+                    `;
+                    playerList.appendChild(li);
+                });
+            }
+            
+            // Function to start the game
+            function startGame() {
+                showScreen(gameScreen);
+                startRound();
+            }
+            
+            // Function to leave the lobby
+            function leaveLobby() {
+                gameState.roomId = null;
+                gameState.players = [];
+                showScreen(mainMenu);
+            }
+            
+            // Function to start a round
+            function startRound() {
+                const targetNumber = Math.floor(Math.random() * 101);
+                document.getElementById('targetNumber').textContent = targetNumber;
+                document.getElementById('roundNumber').textContent = gameState.currentRound;
+                
+                // Clear previous guesses
+                gameState.players.forEach(player => {
+                    player.guess = null;
+                });
+                
+                // Clear input
+                document.getElementById('playerGuess').value = '';
+                
+                // Start the timer
+                let timeLeft = 15;
+                document.getElementById('timer').textContent = timeLeft;
+                
+                // Clear any existing timer
+                if (gameState.timerInterval) {
+                    clearInterval(gameState.timerInterval);
+                }
+                
+                gameState.timerInterval = setInterval(() => {
+                    timeLeft--;
+                    document.getElementById('timer').textContent = timeLeft;
+                    
+                    if (timeLeft <= 0) {
+                        clearInterval(gameState.timerInterval);
+                        submitGuess();
+                    }
+                }, 1000);
+            }
+            
+            // Function to submit a guess
+            function submitGuess() {
+                const guessInput = document.getElementById('playerGuess');
+                const guess = parseInt(guessInput.value);
+                
+                if (isNaN(guess) || guess < 0 || guess > 100) {
+                    alert('Please enter a valid number between 0 and 100');
+                    return;
+                }
+                
+                // Clear timer
+                clearInterval(gameState.timerInterval);
+                
+                // Simulate other players making guesses
+                const activePlayers = gameState.players.filter(p => !p.eliminated);
+                
+                activePlayers.forEach(player => {
+                    if (player.id !== gameState.playerId) {
+                        // AI players make guesses based on strategy
+                        if (activePlayers.length === 2 && gameState.currentRound > 5) {
+                            // Final round strategy
+                            if (Math.random() > 0.5) {
+                                player.guess = 0;
+                            } else {
+                                player.guess = 100;
+                            }
+                        } else {
+                            // Normal strategy - try to guess around the target number
+                            const target = parseInt(document.getElementById('targetNumber').textContent);
+                            player.guess = Math.max(0, Math.min(100, Math.floor(target * (0.7 + Math.random() * 0.6))));
+                        }
+                    } else {
+                        player.guess = guess;
+                    }
+                });
+                
+                showResults();
+            }
+            
+            // Function to show results
+            function showResults() {
+                const activePlayers = gameState.players.filter(p => !p.eliminated);
+                
+                // Calculate average
+                const sum = activePlayers.reduce((total, player) => total + player.guess, 0);
+                const average = sum / activePlayers.length;
+                const target = average * 0.8;
+                
+                // Check for final round special cases
+                let isFinalRoundCase = false;
+                if (activePlayers.length === 2) {
+                    const player1 = activePlayers[0];
+                    const player2 = activePlayers[1];
+                    
+                    // 0 and 100 case
+                    if ((player1.guess === 0 && player2.guess === 100) || 
+                        (player1.guess === 100 && player2.guess === 0)) {
+                        isFinalRoundCase = true;
+                        
+                        if (player1.guess === 100) {
+                            player1.score += 2;
+                            player2.score -= 2;
+                        } else {
+                            player1.score -= 2;
+                            player2.score += 2;
+                        }
+                    } 
+                    // Same number case
+                    else if (player1.guess === player2.guess) {
+                        isFinalRoundCase = true;
+                        player1.score -= 1;
+                        player2.score -= 1;
+                    }
+                }
+                
+                // Normal scoring if not a final round special case
+                if (!isFinalRoundCase) {
+                    // Find closest player
+                    let closestPlayer = null;
+                    let smallestDifference = Infinity;
+                    
+                    activePlayers.forEach(player => {
+                        const difference = Math.abs(player.guess - target);
+                        if (difference < smallestDifference) {
+                            smallestDifference = difference;
+                            closestPlayer = player;
+                        }
+                    });
+                    
+                    // Update scores
+                    activePlayers.forEach(player => {
+                        if (player.id === closestPlayer.id) {
+                            player.score += 1;
+                        } else {
+                            player.score -= 1;
+                        }
+                    });
+                }
+                
+                // Check for eliminations
+                gameState.players.forEach(player => {
+                    if (player.score <= -10) {
+                        player.eliminated = true;
+                    }
+                });
+                
+                // Update UI
+                document.getElementById('resultTarget').textContent = target.toFixed(2);
+                document.getElementById('resultAverage').textContent = average.toFixed(2);
+                
+                const resultDetails = document.getElementById('resultDetails');
+                resultDetails.innerHTML = '';
+                
+                // Add special message for final round cases
+                if (isFinalRoundCase) {
+                    const specialMsg = document.createElement('div');
+                    specialMsg.className = 'result-item final-round';
+                    specialMsg.innerHTML = '<span>Final Round Special Rules Applied!</span>';
+                    resultDetails.appendChild(specialMsg);
+                }
+                
+                gameState.players.forEach(player => {
+                    if (!player.eliminated) {
+                        const div = document.createElement('div');
+                        div.className = 'result-item';
+                        
+                        let scoreChange = '';
+                        if (isFinalRoundCase) {
+                            // For final round, we don't have a simple way to determine score change
+                            scoreChange = `→ ${player.score}`;
+                        } else {
+                            scoreChange = player.score;
+                        }
+                        
+                        div.innerHTML = `
+                            <span>${player.name}: ${player.guess}</span>
+                            <span>${scoreChange}</span>
+                        `;
+                        resultDetails.appendChild(div);
+                    }
+                });
+                
+                updatePlayerList();
+                
+                // Check for winner
+                const remainingPlayers = gameState.players.filter(p => !p.eliminated);
+                if (remainingPlayers.length === 1) {
+                    document.getElementById('winnerName').textContent = remainingPlayers[0].name;
+                    showScreen(winnerScreen);
+                } else {
+                    showScreen(resultsScreen);
+                }
+            }
+            
+            // Function to move to next round
+            function nextRound() {
+                gameState.currentRound++;
+                showScreen(gameScreen);
+                startRound();
+            }
+            
+            // Function to play again
+            function playAgain() {
+                // Reset game state
+                gameState.players.forEach(player => {
+                    player.score = 0;
+                    player.eliminated = false;
+                });
+                gameState.currentRound = 1;
+                
+                updatePlayerList();
+                showScreen(lobbyScreen);
+            }
+            
+            // Initialize with some sample players for display
+            gameState.players = [
+                { id: '1234', name: 'Player1', score: 0, guess: null, isHost: true, eliminated: false },
+                { id: '5678', name: 'Player2', score: -3, guess: null, eliminated: false },
+                { id: '9012', name: 'Player3', score: 2, guess: null, eliminated: false }
+            ];
+            updatePlayerList();
+        });
+    </script>
+</body>
+</html>
